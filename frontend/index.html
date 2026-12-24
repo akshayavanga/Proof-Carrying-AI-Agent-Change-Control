@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proof-Carrying AI | Agent Change Control</title>
+<style>
+body{font-family:Arial;background:#101827;color:#f1f5f9;margin:0;padding:30px}
+.container{max-width:850px;margin:auto}
+h1{color:#60a5fa}
+.card{background:#1e293b;padding:22px;margin:18px 0;border-radius:12px}
+input,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border-radius:6px;border:0}
+textarea{height:100px;font-family:monospace}
+button{background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Proof-Carrying AI</h1>
+<p>AI Agent Change Control and Configuration Integrity Verification</p>
+
+<div class="card">
+<h2>1. Register AI Agent</h2>
+<input id="regId" placeholder="Agent ID">
+<textarea id="regConfig">{"permissions":["read","analyze"]}</textarea>
+<button onclick="registerAgent()">Register Agent</button>
+</div>
+
+<div class="card">
+<h2>2. Verify Agent Configuration</h2>
+<input id="verifyId" placeholder="Agent ID">
+<textarea id="verifyConfig">{"permissions":["read","analyze"]}</textarea>
+<button onclick="verifyAgent()">Verify Configuration</button>
+<h3 id="result">Verification result will appear here.</h3>
+</div>
+
+<div class="card">
+<h2>3. Audit History</h2>
+<button onclick="loadAudit()">Refresh Audit History</button>
+<pre id="audit">No audit events loaded.</pre>
+</div>
+</div>
+
+<script>
+async function registerAgent(){
+try{
+const response=await fetch('/register',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+agent_id:document.getElementById('regId').value,
+config:JSON.parse(document.getElementById('regConfig').value)
+})
+});
+const data=await response.json();
+alert(data.message||data.error);
+}catch(e){alert("Registration failed: "+e.message);}
+}
+
+async function verifyAgent(){
+try{
+const response=await fetch('/verify',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+agent_id:document.getElementById('verifyId').value,
+config:JSON.parse(document.getElementById('verifyConfig').value)
+})
+});
+const data=await response.json();
+document.getElementById('result').textContent=
+data.decision ? "Decision: "+data.decision : data.error;
+}catch(e){alert("Verification failed: "+e.message);}
+}
+
+async function loadAudit(){
+try{
+const response=await fetch('/audit');
+const data=await response.json();
+document.getElementById('audit').textContent=JSON.stringify(data,null,2);
+}catch(e){alert("Could not load audit history.");}
+}
+</script>
+</body>
+</html>
